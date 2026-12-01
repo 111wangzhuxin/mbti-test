@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>合盘｜你们俩放在一起是什么样</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  :root{
+    --bg1:#fbf5ed;--bg2:#f5e9dc;--ink:#2c2620;--ink2:#7e7167;
+    --card:#fffdfa;--line:#eae0d2;--accent:#a2705a;
+    --deep1:#c08a68;--deep2:#8c5842;--pale:#ebddcf;
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:linear-gradient(160deg,var(--bg1),var(--bg2) 60%,#f3e4d3);
+    color:var(--ink);min-height:100vh;padding:28px 16px 60px;
+    display:flex;justify-content:center;-webkit-font-smoothing:antialiased;
+  }
+  .app{width:100%;max-width:520px;display:flex;flex-direction:column;gap:14px;}
+
+  /* ---------- 通用 ---------- */
+  .card{background:var(--card);border-radius:24px;padding:30px 22px 26px;
+    box-shadow:0 12px 38px rgba(140,100,70,.10);}
+  .mode-btn{width:100%;text-align:left;cursor:pointer;font-family:inherit;border-radius:16px;
+    padding:15px 18px;border:1.5px solid #ecdcc9;background:#fffdfa;transition:all .18s ease;margin-bottom:10px;}
+  .mode-btn:active{transform:scale(.985);}
+  .mode-btn .t{font-size:15.5px;font-weight:700;color:#4a3a2f;letter-spacing:.5px;}
+  .mode-btn .t em{font-style:normal;font-size:11.5px;font-weight:600;color:#b07a52;background:#fbeee1;
+    padding:2px 8px;border-radius:999px;margin-left:8px;}
+  .mode-btn .s{font-size:12.5px;color:#9a8b7d;margin-top:5px;line-height:1.7;}
+  .mode-btn.primary{background:linear-gradient(135deg,var(--deep1),var(--deep2));border-color:transparent;}
+  .mode-btn.primary .t{color:#fff;}
+  .mode-btn.primary .t em{background:rgba(255,255,255,.22);color:#fff6ee;}
+  .mode-btn.primary .s{color:#f3e2d3;}
+  .btn{display:block;width:100%;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--deep1),var(--deep2));color:#fff;font-size:16.5px;font-weight:600;
+    letter-spacing:1px;padding:17px;border-radius:16px;font-family:inherit;
+    box-shadow:0 10px 24px rgba(140,88,66,.26);transition:transform .15s ease;}
+  .btn:active{transform:scale(.97);}
+  .btn.ghost{background:#fffdfa;color:var(--accent);border:1.5px solid #e6d3c1;box-shadow:none;font-size:15px;padding:14px;}
+
+  /* ---------- 首页 ---------- */
+  .badge{display:inline-block;font-size:11.5px;letter-spacing:2px;color:#a2886c;
+    background:#fff8ee;border:1px solid #f0e0cc;padding:6px 12px;border-radius:999px;margin-bottom:16px;}
+  .hero{text-align:center;padding:34px 24px 28px;}
+  .hero h1{font-size:25px;font-weight:800;letter-spacing:.5px;line-height:1.45;color:#3a2f26;}
+  .hero h1 span{display:block;font-size:13.5px;font-weight:400;color:var(--ink2);letter-spacing:1px;margin-top:10px;}
+  .hero p{font-size:14px;color:#7a6a5c;line-height:1.9;margin:16px 0 22px;}
+  .meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:22px;}
+  .meta i{font-style:normal;font-size:11.5px;color:#9a8268;background:#fdf5ea;
+    border:1px solid #f1e3d1;padding:5px 11px;border-radius:999px;}
+  .tip{font-size:11.5px;color:#a99b8d;line-height:1.75;margin-top:16px;}
+
+  /* ---------- 答题 ---------- */
+  .bar-top{display:flex;justify-content:space-between;align-items:center;
+    font-size:12.5px;color:#8a7a6a;margin-bottom:10px;}
+  .bar-top .who{font-weight:700;color:#8c5842;letter-spacing:1px;}
+  .bar{height:6px;background:#f2e7d8;border-radius:999px;overflow:hidden;}
+  .bar-fill{height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--deep1),var(--deep2));transition:width .3s ease;}
+  .qno{font-size:11px;letter-spacing:2.5px;color:#b3a394;margin-bottom:12px;}
+  .qtext{font-size:18px;font-weight:700;line-height:1.65;color:#3b3027;margin-bottom:22px;letter-spacing:.3px;}
+  .opt{display:flex;align-items:center;gap:12px;cursor:pointer;font-family:inherit;text-align:left;
+    border:1.5px solid #efe3d4;background:#fffdfa;border-radius:14px;padding:15px 16px;
+    font-size:14.5px;color:#5a4c40;line-height:1.6;margin-bottom:10px;transition:all .16s ease;width:100%;}
+  .opt .k{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#f6ece0;color:#b07a52;
+    font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+  .opt:active{transform:scale(.985);border-color:#dcbd9d;background:#fff8f0;}
+  .opt.sel{border-color:#c6926c;background:#fdf3e8;}
+
+  /* ---------- 交接页 ---------- */
+  .pass{text-align:center;padding:44px 26px;}
+  .pass .icon{font-size:40px;margin-bottom:18px;}
+  .pass h2{font-size:22px;font-weight:800;color:#3a2f26;line-height:1.5;}
+  .pass p{font-size:14px;color:#7a6a5c;line-height:1.95;margin:16px 0 26px;}
+
+  /* ---------- 快通道 ---------- */
+  .pick label{display:block;font-size:12.5px;letter-spacing:1px;color:#9a8268;margin-bottom:8px;font-weight:600;}
+  .pick select{width:100%;font-family:inherit;font-size:15px;color:#3b3027;background:#fffaf4;
+    border:1.5px solid #ecdcc9;border-radius:14px;padding:14px 16px;margin-bottom:18px;appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,#b08968 50%),linear-gradient(135deg,#b08968 50%,transparent 50%);
+    background-position:calc(100% - 20px) 24px,calc(100% - 14px) 24px;
+    background-size:6px 6px,6px 6px;background-repeat:no-repeat;}
+
+  /* ---------- 结果 ---------- */
+  .result{display:none;}
+  .rcard{background:var(--card);border-radius:24px;padding:30px 22px 26px;
+    box-shadow:0 12px 38px rgba(140,100,70,.10);margin-bottom:14px;}
+  .two{display:flex;gap:10px;align-items:stretch;}
+  .pcard{flex:1;text-align:center;background:linear-gradient(160deg,#fdf6ee,#f8ebda);
+    border:1px solid #f0dfca;border-radius:18px;padding:20px 10px 18px;}
+  .pcard .who{font-size:11px;letter-spacing:2px;color:#b3a394;margin-bottom:8px;}
+  .pcard .code{font-size:26px;font-weight:800;letter-spacing:2px;color:#8c5842;}
+  .pcard .nm{font-size:13px;color:#7a6a5c;margin-top:6px;}
+  .vs{display:flex;align-items:center;font-size:14px;color:#c9b6a1;font-weight:700;padding:0 2px;}
+  .sec h3{font-size:12.5px;letter-spacing:2px;color:#a99b8d;font-weight:600;margin-bottom:12px;}
+  .body p{font-size:14.5px;line-height:2;color:#4f4136;margin-bottom:12px;}
+  .body p:last-child{margin-bottom:0;}
+
+  .dimrow{margin-bottom:20px;}
+  .dimtop{display:flex;justify-content:space-between;font-size:12px;color:#8a7a6a;margin-bottom:9px;}
+  .dimtop b{color:#5a4c40;}
+  .axis{position:relative;height:26px;}
+  .track{position:absolute;left:0;right:0;top:12px;height:3px;border-radius:999px;
+    background:linear-gradient(90deg,#ebddcf,#f3e6d8,#ebddcf);}
+  .dot{position:absolute;top:6px;width:13px;height:13px;border-radius:50%;transform:translateX(-50%);}
+  .dot.a{background:#8c5842;box-shadow:0 2px 6px rgba(140,88,66,.35);}
+  .dot.b{background:#fffdfa;border:2.5px solid #c79a72;box-shadow:0 2px 6px rgba(140,88,66,.18);}
+  .midline{position:absolute;left:50%;top:2px;width:1px;height:24px;background:#e2d2c0;}
+  .dimnote{font-size:12px;color:#a3948a;margin-top:4px;text-align:right;}
+  .legend{display:flex;gap:14px;font-size:12px;color:#8a7a6a;margin-bottom:16px;}
+  .legend i{font-style:normal;display:flex;align-items:center;gap:5px;}
+  .legend .sw{width:11px;height:11px;border-radius:50%;display:inline-block;}
+
+  .fun{background:linear-gradient(160deg,#fff8ee,#fdf0e0);border:1px dashed #e8d4bc;}
+  .fun .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .fun .head h3{font-size:13.5px;font-weight:700;color:#96684b;letter-spacing:1px;margin:0;}
+  .fun .note{font-size:12.5px;line-height:1.85;color:#9a8b7d;margin-bottom:14px;}
+  .fun .row{padding:10px 0;border-top:1px dashed #f0e0cc;}
+  .fun .row:first-of-type{border-top:none;}
+  .fun .lab{font-size:11.5px;letter-spacing:1px;color:#b3a394;margin-bottom:4px;}
+  .fun .val{font-size:14px;color:#5a4c40;line-height:1.75;}
+
+  .slogan{text-align:center;font-size:16px;line-height:1.9;color:#8c5842;font-weight:700;letter-spacing:.5px;padding:8px 0;}
+  .foot{font-size:11.5px;color:#a99b8d;line-height:1.9;text-align:center;padding:6px 12px 0;}
+
+  .toast{position:fixed;left:50%;bottom:44px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:rgba(60,48,39,.92);color:#fff;font-size:13.5px;padding:12px 20px;border-radius:999px;
+    transition:all .25s ease;z-index:50;}
+  .toast.on{opacity:1;transform:translate(-50%,0);}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <section class="card hero" id="hero">
+    <div class="badge">合盘 · 两个人放在一起看</div>
+    <h1>你们俩，到底是什么关系<span>不是算命，是把两个人的四个维度叠在一张纸上</span></h1>
+    <p>两个人各答 12 题，出四个维度的对照：哪里同频、哪里会吵、以及三件真的能做的事。</p>
+    <div class="meta"><i>12 题 · 每人</i><i>约 6 分钟</i><i>可以截图</i></div>
+    <button class="mode-btn primary" id="startDual">
+      <div class="t">两个人各答 12 题 <em>推荐</em></div>
+      <div class="s">先你答，再把手机递给 TA，各答一遍就行</div>
+    </button>
+    <button class="mode-btn" id="startPick">
+      <div class="t">我们已经知道自己是什么型</div>
+      <div class="s">直接选两个类型，跳过答题</div>
+    </button>
+    <div class="tip">纯本地计算，不上传 · 结论是给人聊的，不是判谁对谁错</div>
+  </section>
+
+  <section class="card" id="quiz" style="display:none">
+    <div class="bar-top">
+      <span class="who" id="whoTag">先答的人</span>
+      <span><b id="cur">1</b> / 12</span>
+    </div>
+    <div class="bar"><div class="bar-fill" id="fill"></div></div>
+    <div style="height:26px"></div>
+    <div class="qno" id="qno">QUESTION 01</div>
+    <div class="qtext" id="qtext"></div>
+    <div id="opts"></div>
+  </section>
+
+  <section class="card pass" id="pass" style="display:none">
+    <div class="icon">🤝</div>
+    <h2>第一份答完了<br>把手机递给 TA</h2>
+    <p>TA 答的是同一组题，但按 TA 自己的真实反应选。<br>别在旁边提示，也别替 TA 选——那样出来的结果就不准了。</p>
+    <button class="btn" id="passGo">TA 准备好了 →</button>
+  </section>
+
+  <section class="card pick" id="pick" style="display:none">
+    <div class="sec" style="margin-bottom:20px;"><h3>你们各自的类型</h3></div>
+    <label for="selA">你</label>
+    <select id="selA"></select>
+    <label for="selB">TA</label>
+    <select id="selB"></select>
+    <button class="btn" id="pickGo">看你们的对照</button>
+    <p class="tip" style="text-align:center">不知道自己是什么型的，回去点"两个人各答 12 题"更准。</p>
+  </section>
+
+  <section class="result" id="result">
+    <div class="rcard">
+      <div class="two">
+        <div class="pcard"><div class="who">你</div><div class="code" id="codeA">INFP</div><div class="nm" id="nameA"></div></div>
+        <div class="vs">·</div>
+        <div class="pcard"><div class="who">TA</div><div class="code" id="codeB">ESTJ</div><div class="nm" id="nameB"></div></div>
+      </div>
+      <div class="slogan" id="headline"></div>
+    </div>
+
+    <div class="rcard">
+      <div class="sec" style="margin-bottom:14px;"><h3>四个维度的位置</h3></div>
+      <div class="legend">
+        <i><span class="sw" style="background:#8c5842"></span>你</i>
+        <i><span class="sw" style="background:#fffdfa;border:2.5px solid #c79a72"></span>TA</i>
+      </div>
+      <div id="dims"></div>
+    </div>
+
+    <div class="rcard body">
+      <div class="sec"><h3>你们最像的地方</h3></div>
+      <div id="sameBox"></div>
+      <div class="sec" style="margin-top:26px;"><h3>最容易吵起来的地方</h3></div>
+      <div id="clashBox"></div>
+    </div>
+
+    <div class="rcard body">
+      <div class="sec"><h3>TA 眼里的你</h3></div>
+      <div id="eyeBox"></div>
+    </div>
+
+    <div class="rcard body">
+      <div class="sec"><h3>三件真的能做的事</h3></div>
+      <div id="tipsBox"></div>
+    </div>
+
+    <div class="rcard fun">
+      <div class="head"><h3>整活区 · 请勿当真</h3><span>🙂</span></div>
+      <div class="note">下面三行是段子，不是分析结论，也不是页面出 bug 了。笑一下就行。</div>
+      <div class="row"><div class="lab">官方关系判定</div><div class="val" id="funTitle"></div></div>
+      <div class="row"><div class="lab">使用说明</div><div class="val">本页所有结论都可以被你们两个人当场推翻，推翻不算输。</div></div>
+      <div class="row"><div class="lab">已知副作用</div><div class="val">测完会想再测一次。第二遍结果不一样也别慌，那是你们在想"我们到底是不是这样"。</div></div>
+    </div>
+
+    <div class="rcard">
+      <div class="sec"><h3>发出去的话</h3></div>
+      <p class="body" style="font-size:13.5px;line-height:1.9;color:#9a8b7d;margin-bottom:14px;">复制下面这段，把这张图一起发给 TA，或者直接发朋友圈。</p>
+      <button class="btn" id="copyShare">复制这段</button>
+      <div style="height:10px"></div>
+      <button class="btn ghost" id="copyPub">复制「朋友圈」版</button>
+      <div style="text-align:center;margin-top:14px;">
+        <button id="againBtn" style="background:none;border:none;font-family:inherit;font-size:13px;color:#a99b8d;cursor:pointer;">再测一次</button>
+      </div>
+    </div>
+
+    <div class="foot">本页参考四维人格框架自行编写，是关系讨论工具，不是心理诊断，也不预测你们会不会走到最后。<br>人和人的关系，比四个字母复杂得多。</div>
+  </section>
+
+</div>
+<div class="toast" id="toast">已复制</div>
+
+<script>
+/* =========================================================
+   题目：四个维度各 3 题，选项从"第一极强"排到"第二极强"
+   ========================================================= */
+const Q = [
+  {d:'EI', q:'周末两个人都在家，什么安排都没有。', o:['想出去走走，见见人','可以约一两个朋友吃个饭','在家待着挺好，各干各的','一句话都不想说，就想安静']},
+  {d:'EI', q:'刚吵完一架，你最想？', o:['马上把话说清楚','等一会儿，等情绪下去再谈','先自己待着，消化一下','不想说了，先分开一阵']},
+  {d:'EI', q:'去参加 TA 朋友的婚礼，现场你只认识 TA。', o:['很快就能跟旁边的人聊起来','跟着 TA 走，TA 介绍谁就聊谁','找个位置坐着，等仪式开始','希望早点结束，人太多了']},
+
+  {d:'SN', q:'一起计划一次短途旅行。', o:['把路线、预算、时间都排好','定几个必须去的地方，其他随意','主要看氛围，去哪儿不重要','到了再说，走哪儿算哪儿']},
+  {d:'SN', q:'TA 回家说"今天好累"。', o:['先问清楚到底发生了什么事','帮 TA 想想到底哪里出了问题','感觉 TA 情绪不对，先不问','会想到 TA 是不是最近一直这样']},
+  {d:'SN', q:'你们聊"以后"。', o:['先算钱、房子、工作这些实际的','定个三五年的方向','说不太清，就是有个感觉','聊得很远，聊到各种可能']},
+
+  {d:'TF', q:'你做了件不太妥当的事。', o:['希望 TA 直接告诉我哪不对','希望 TA 给我一个改的办法','希望 TA 先别讲道理，先安慰我','希望 TA 什么都不说，抱一下就行']},
+  {d:'TF', q:'TA 否掉了你的一个提议。', o:['把理由摆出来，说服 TA','找一个两个人都能接受的方案','会担心 TA 是不是不高兴','自己有点难受，但不说']},
+  {d:'TF', q:'你觉得一段关系好不好，主要看？', o:['两个人讲不讲道理、合不合逻辑','稳不稳定、靠不靠得住','开不开心、累不累','有没有真的被在乎']},
+
+  {d:'JP', q:'约好周六见面。', o:['周五就把时间地点定死','前一天再确认一次','当天再说，反正都能见','看心情，想见就见']},
+  {d:'JP', q:'你们一起住，东西怎么放。', o:['各有各的位置，用完归位','大概有地方，但不一定整齐','随手放，能找到就行','放哪儿算哪儿，找不到再买']},
+  {d:'JP', q:'TA 临时改了计划。', o:['会有点不爽，我需要提前知道','能接受，只要别太离谱','无所谓，反正我也没安排','挺好，我就怕计划太死']},
+];
+
+const W = [2, 1, -1, -2];
+const DIMS = [
+  {k:'EI', l:'E 外向', r:'I 内向'},
+  {k:'SN', l:'S 实感', r:'N 直觉'},
+  {k:'TF', l:'T 理性', r:'F 情感'},
+  {k:'JP', l:'J 计划', r:'P 灵活'},
+];
+const DIMNAME = {EI:'外向与内向', SN:'实感与直觉', TF:'理性与情感', JP:'计划与灵活'};
+const MAP = {
+  ISTJ:'务实者', ISFJ:'守卫者', INFJ:'提倡者', INTJ:'建筑师',
+  ISTP:'鉴赏家', ISFP:'探险家', INFP:'调停者', INTP:'逻辑学家',
+  ESTP:'企业家', ESFP:'表演者', ENFP:'竞选者', ENTP:'辩论家',
+  ESTJ:'总经理', ESFJ:'执政官', ENFJ:'主人公', ENTJ:'指挥官'
+};
+
+/* 维度对照文案：0=同频 1=有点不一样 2=两个方向 */
+const DIMTXT = {
+  EI:[
+    '你们俩的社交电量差不多。要么一起出门，要么一起在家，很少出现"一个人想出去、另一个人已经躺平"的僵局。',
+    '一个人需要人，一个人需要静。不是谁冷淡，是充电方式不同——这一点上，别拿"你不够爱我"来解释。',
+    '一个越聊越有劲，一个越聊越空。你们不是不合，是电量表压根不是一个型号。'
+  ],
+  SN:[
+    '你们看事情的角度接近，说一件事不用先解释半天，讲一半对方就懂了。',
+    '一个先看事实，一个先看感觉。聊天容易卡在"你到底想说什么"这一步。',
+    '一个要具体的答案，一个要整体的感觉。争起来像在两个频道说话，谁也没错。'
+  ],
+  TF:[
+    '你们处理问题的方式一致，要么都讲道理，要么都先顾情绪，不容易在"方式"上起冲突。',
+    '一个先解决问题，一个先处理情绪。顺序不一样，就容易被对方读成"你不在乎我"。',
+    '一个觉得"说清楚就行了"，一个觉得"你怎么这么说话"。这一组，是最容易吵起来的。'
+  ],
+  JP:[
+    '你们对"定不定计划"的容忍度差不多，不会因为临时改个时间就炸。',
+    '一个要提前知道，一个觉得随时都行。矛盾不大，但每次都要磨一遍。',
+    '一个把计划当安全感，一个把计划当束缚。这一维越远，日常越容易有小摩擦。'
+  ]
+};
+
+/* 建议：每维每档一句 */
+const TIPS = {
+  EI:[
+    '都宅的时候，记得偶尔一起出门一次，不然两个人会一起烂在家里，谁都不提。',
+    '出门前问一句"今天你想人多还是人少"，比直接安排好使。',
+    '分开充电不算冷落。提前说一句"我需要自己待两小时"，对方就不会开始胡思乱想。'
+  ],
+  SN:[
+    '你们容易一起陷进细节。偶尔找第三个人问一句"我们是不是想太细了"，很管用。',
+    '一个人说事、一个人说感受的时候，先接住感受再讲事，顺序反了就吵。',
+    '做决定时把"事实"和"感觉"分开写在纸上，各看各的一半，会快很多。'
+  ],
+  TF:[
+    '都讲道理的时候，记得补一句"我知道你不舒服"，不然显得冷。',
+    '先说"我懂你难受"，再说"我们看看怎么弄"。顺序对了，话才听得进去。',
+    '吵架时约一句口令：谁先说"我现在在讲道理 / 在讲感受"，就暂停三十秒。'
+  ],
+  JP:[
+    '都爱计划的时候，留一天什么都不安排，不然两个人会一起绷着。',
+    '提前一天发一句"明天的安排可能会变"，比临时通知好接受得多。',
+    '把"必须定"和"可以临时"分开：钱和行程定死，吃什么玩什么放开。'
+  ]
+};
+
+/* 同极数量总评 */
+const SUM = [
+  '四个维度全反，你们几乎是彼此的对照组。要么特别来电，要么特别累，中间状态很少。',
+  '大部分地方不一样，得靠说。不说，就会各自猜，然后各自失望。',
+  '一半同频一半错位。这种组合最常见，也最能互相补——前提是别拿自己的方式要求对方。',
+  '差得不多，日常基本顺。真正会出问题的地方，往往就集中在那一维上。',
+  '四个维度全在一个方向，像照镜子。好处是省事，坏处是两个人一起犯同一个错，没人拉一把。'
+];
+
+const EYE = {
+  E:'走到哪儿都能说上话，好像谁都能聊两句，聚会里不冷场。',
+  I:'话不多，但你都听着。回头才发现，你什么都记得。',
+  S:'你说的事都有具体的时间、地点、数字，听着踏实。',
+  N:'你说着说着就跳到别的地方去了，TA 有时候跟不上你的思路。',
+  T:'你说话直。不是不在乎，是你觉得说清楚才叫负责。',
+  F:'你总能先感觉到气氛不对，比谁都早。',
+  J:'你什么都想提前定好。跟你出门，不太会出岔子。',
+  P:'你好像随时都能改主意，而且是真的改，不是说说。'
+};
+
+const FUN = [
+  '经过双方协商的长期合作关系（暂未签署书面协议）',
+  '互为情绪充电宝，已触发过热保护',
+  '两颗行星，轨道交叉但暂时不相撞',
+  '联合国认证的塑料姐妹花',
+  '战略合作伙伴关系，暂无并购计划',
+  '同一个屋檐下的两种气候',
+  '互相拆台的盟友，拆完还会收拾',
+  '已进入磨合期的合资项目'
+];
+
+/* ---------- 状态 ---------- */
+let mode = 'dual';          // dual | pick
+let who = 'A';              // 当前答题人
+let idx = 0;
+let ansA = [], ansB = [];
+let resA = null, resB = null;
+let lock = false;
+
+const $ = id => document.getElementById(id);
+function show(id){
+  ['hero','quiz','pass','pick','result'].forEach(k => {
+    const el = $(k);
+    if (el) el.style.display = (k === id ? (k === 'result' || k === 'quiz' || k === 'pass' || k === 'pick' ? 'block' : 'block') : 'none');
+  });
+  if (id === 'result') $('result').style.display = 'block';
+}
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t.__t);
+  t.__t = setTimeout(() => t.classList.remove('on'), 1800);
+}
+
+/* ---------- 答题 ---------- */
+function beginDual(){
+  mode = 'dual'; who = 'A'; idx = 0; ansA = []; ansB = [];
+  $('whoTag').textContent = '第一个人（你）';
+  show('quiz');
+  renderQ();
+}
+function beginSecond(){
+  who = 'B'; idx = 0;
+  $('whoTag').textContent = '第二个人（TA）';
+  show('quiz');
+  renderQ();
+}
+
+function renderQ(){
+  const q = Q[idx];
+  $('cur').textContent = idx + 1;
+  $('fill').style.width = ((idx) / Q.length * 100) + '%';
+  $('qno').textContent = 'QUESTION ' + String(idx + 1).padStart(2, '0');
+  $('qtext').textContent = q.q;
+  const opts = $('opts');
+  opts.innerHTML = '';
+  q.o.forEach((txt, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.innerHTML = '<span class="k">' + 'ABCD'[i] + '</span><span>' + txt + '</span>';
+    b.onclick = () => choose(i, b);
+    opts.appendChild(b);
+  });
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function choose(i, btn){
+  if (lock) return;
+  lock = true;
+  const score = W[i];
+
+  if (who === 'A') ansA[idx] = score;
+  else ansB[idx] = score;
+
+  btn.classList.add('sel');
+  setTimeout(() => {
+    idx++;
+    lock = false;
+    if (idx >= Q.length) finishRound();
+    else renderQ();
+  }, 260);
+}
+
+function finishRound(){
+  $('fill').style.width = '100%';
+  if (who === 'A' && mode === 'dual') {
+    show('pass');
+  } else {
+    computeBoth();
+  }
+}
+
+/* ---------- 计分 ---------- */
+function scoreToResult(ans){
+  const dims = {};
+  DIMS.forEach(d => {
+    let sum = 0, n = 0;
+    Q.forEach((q, i) => {
+      if (q.d === d.k && typeof ans[i] === 'number') { sum += ans[i]; n++; }
+    });
+    const max = n * 2;
+    const pct = max ? Math.round((sum + max) / (max * 2) * 100) : 50;
+    dims[d.k] = pct;
+  });
+  let code = '';
+  DIMS.forEach(d => {
+    const p = dims[d.k];
+    const first = d.l.charAt(0), second = d.r.charAt(0);
+    code += (p >= 50 ? first : second);
+  });
+  return {code, dims};
+}
+
+function computeBoth(){
+  resA = scoreToResult(ansA);
+  resB = scoreToResult(ansB);
+  renderResult();
+  show('result');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+/* ---------- 快通道 ---------- */
+function fillSelects(){
+  const all = Object.keys(MAP);
+  ['selA','selB'].forEach((id, n) => {
+    const s = $(id);
+    s.innerHTML = all.map(c => '<option value="' + c + '">' + c + ' · ' + MAP[c] + '</option>').join('');
+    s.value = n === 0 ? 'INFP' : 'ESTJ';
+  });
+}
+function pickToDims(code){
+  const out = {};
+  const v = 78, w = 22;
+  out.EI = code[0] === 'E' ? v : w;
+  out.SN = code[1] === 'S' ? v : w;
+  out.TF = code[2] === 'T' ? v : w;
+  out.JP = code[3] === 'J' ? v : w;
+  return out;
+}
+
+/* ---------- 结果渲染 ---------- */
+function band(diff){ return diff <= 12 ? 0 : (diff <= 35 ? 1 : 2); }
+
+function renderResult(){
+  const A = resA, B = resB;
+  $('codeA').textContent = A.code;
+  $('codeB').textContent = B.code;
+  $('nameA').textContent = MAP[A.code] || '';
+  $('nameB').textContent = MAP[B.code] || '';
+
+  let sameCount = 0, maxDiff = -1, maxKey = 'EI', minDiff = 999, minKey = 'EI';
+  DIMS.forEach(d => {
+    const pa = A.dims[d.k], pb = B.dims[d.k];
+    const same = (pa >= 50) === (pb >= 50);
+    if (same) sameCount++;
+    const diff = Math.abs(pa - pb);
+    if (diff > maxDiff) { maxDiff = diff; maxKey = d.k; }
+    if (diff < minDiff) { minDiff = diff; minKey = d.k; }
+  });
+
+  $('headline').textContent = SUM[sameCount];
+
+  // 维度图
+  const box = $('dims');
+  box.innerHTML = '';
+  DIMS.forEach(d => {
+    const pa = A.dims[d.k], pb = B.dims[d.k];
+    const diff = Math.abs(pa - pb);
+    const bd = band(diff);
+    const diffTxt = bd === 0 ? '同频' : (bd === 1 ? '有点不一样' : '两个方向');
+    box.innerHTML +=
+      '<div class="dimrow">' +
+        '<div class="dimtop"><b>' + d.l + '</b><span>' + d.r + '</span></div>' +
+        '<div class="axis">' +
+          '<div class="track"></div><div class="midline"></div>' +
+          '<div class="dot a" style="left:' + (100 - pa) + '%"></div>' +
+          '<div class="dot b" style="left:' + (100 - pb) + '%"></div>' +
+        '</div>' +
+        '<div class="dimnote">你 ' + pa + '% · TA ' + pb + '% · ' + diffTxt + '（差 ' + diff + '）</div>' +
+      '</div>';
+  });
+
+  // 最像：优先在同极维度里挑差最小的
+  const sameList = DIMS.filter(d => (A.dims[d.k] >= 50) === (B.dims[d.k] >= 50))
+                       .sort((x, y) => Math.abs(A.dims[x.k] - B.dims[x.k]) - Math.abs(A.dims[y.k] - B.dims[y.k]));
+  const db = sameList.length ? sameList[0] : null;
+  const cb = DIMS.find(d => d.k === maxKey);
+
+  if (db) {
+    const d0 = Math.abs(A.dims[db.k] - B.dims[db.k]);
+    $('sameBox').innerHTML =
+      '<p><b>你们在「' + DIMNAME[db.k] + '」上差 ' + d0 + '，是四个维度里最接近的。</b></p>' +
+      '<p>' + DIMTXT[db.k][band(d0)] + '</p>';
+  } else {
+    const near = DIMS.slice().sort((x, y) => Math.abs(A.dims[x.k] - B.dims[x.k]) - Math.abs(A.dims[y.k] - B.dims[y.k]))[0];
+    $('sameBox').innerHTML =
+      '<p><b>四个维度，你们没有一个在同一个方向。</b></p>' +
+      '<p>你们几乎是彼此的对照组。非要说哪一条最接近，是「' + DIMNAME[near.k] + '」，但也只是差得少一点，方向还是反的。</p>';
+  }
+  $('clashBox').innerHTML =
+    '<p><b>你们在「' + DIMNAME[cb.k] + '」上差 ' + maxDiff + '，是差得最多的。</b></p>' +
+    '<p>' + DIMTXT[cb.k][band(maxDiff)] + '</p>';
+
+  // TA 眼里的你：取你偏移最大的维度
+  let strongKey = 'EI', strongVal = -1;
+  DIMS.forEach(d => {
+    const v = Math.abs(A.dims[d.k] - 50);
+    if (v > strongVal) { strongVal = v; strongKey = d.k; }
+  });
+  const letter = (() => {
+    const d = DIMS.find(x => x.k === strongKey);
+    return A.dims[strongKey] >= 50 ? d.l.charAt(0) : d.r.charAt(0);
+  })();
+  $('eyeBox').innerHTML = '<p>' + EYE[letter] + '</p>';
+
+  // 三条建议：取差异最大的三个维度
+  const ranked = DIMS.slice().sort((x, y) => Math.abs(B.dims[y.k] - A.dims[y.k]) - Math.abs(B.dims[x.k] - A.dims[x.k]));
+  let tips = '';
+  ranked.slice(0, 3).forEach((d, i) => {
+    const diff = Math.abs(A.dims[d.k] - B.dims[d.k]);
+    tips += '<p><b>' + (i + 1) + '. ' + DIMNAME[d.k] + '：</b>' + TIPS[d.k][band(diff)] + '</p>';
+  });
+  $('tipsBox').innerHTML = tips;
+
+  // 整活
+  const seed = (A.code + B.code).split('').reduce((s, c) => s + c.charCodeAt(0), 0);
+  $('funTitle').textContent = FUN[seed % FUN.length];
+
+  // 分享
+  const shareCore = db
+    ? DIMTXT[db.k][band(Math.abs(A.dims[db.k] - B.dims[db.k]))].split('。')[0]
+    : '四个维度全反着来，像彼此的对照组';
+  window.__SHARE = '我和 TA 测出来是 ' + A.code + ' × ' + B.code + '。' +
+    '页面说我们' + shareCore + '。' +
+    '你们也来试试你俩的是不是这样。';
+  window.__PUB = '测了个两个人的对照：' + A.code + ' × ' + B.code + '。' +
+    '最像的地方是' + (db ? DIMNAME[db.k] : '没有同频的维度') + '，最容易吵的是' + DIMNAME[cb.k] + '。' +
+    '比想象中准，也比想象中好聊。';
+}
+
+/* ---------- 复制 ---------- */
+function copyText(txt, okMsg){
+  if (!txt) return toast('还没出结果');
+  const done = () => toast(okMsg || '已复制');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done).catch(() => fallback(txt, done));
+  } else fallback(txt, done);
+}
+function fallback(txt, done){
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); done(); } catch(e) { toast('复制失败，长按手动选'); }
+  document.body.removeChild(ta);
+}
+
+/* ---------- 绑定 ---------- */
+$('startDual').onclick = beginDual;
+$('startPick').onclick = () => { fillSelects(); show('pick'); };
+$('passGo').onclick = beginSecond;
+$('pickGo').onclick = () => {
+  resA = {code: $('selA').value, dims: pickToDims($('selA').value)};
+  resB = {code: $('selB').value, dims: pickToDims($('selB').value)};
+  renderResult();
+  show('result');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+};
+$('copyShare').onclick = () => copyText(window.__SHARE, '已复制，发给 TA');
+$('copyPub').onclick = () => copyText(window.__PUB, '已复制，去发朋友圈');
+$('againBtn').onclick = () => { idx = 0; ansA = []; ansB = []; resA = resB = null; show('hero'); };
+
+// 键盘：1-4 选
+document.addEventListener('keydown', e => {
+  if ($('quiz').style.display === 'none') return;
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 4) {
+    const btn = $('opts').children[n - 1];
+    if (btn) btn.click();
+  }
+});
+</script>
+</body>
+</html>
